@@ -1,0 +1,143 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model users {
+  id        String  @id @default(uuid())
+  name      String
+  last_name String
+  email     String  @unique
+  password  String?
+  phone     String?
+
+  emailVerified Boolean @default(false)
+  image         String?
+
+  role      users_role @default(USER)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  deletedAt DateTime?
+
+  sessions    sessions[]
+  accounts    accounts[]
+  restaurants restaurants?
+}
+
+enum users_role {
+  ADMIN
+  USER
+}
+
+enum provider {
+  GOOGLE
+  FACEBOOK
+  TWITTER
+  GITHUB
+  OTHER
+}
+
+model sessions {
+  id    String @id @default(uuid())
+  token String @unique
+
+  ipLocation String?
+  userAgent  String? 
+  provider   provider?
+
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  userId String
+  user   users  @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model accounts {
+  id                    String    @id @default(uuid())
+  accountId             String
+  providerId            String
+  userId                String
+  user                  users     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+}
+
+model verification {
+  id         String   @id @default(uuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model restaurants {
+  id       String  @id @default(uuid())
+  name     String
+  location String  @default("COL")
+  address  String?
+
+  userId String @unique
+  user   users  @relation(fields: [userId], references: [id])
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  menu menu[]
+}
+
+model menu {
+  id           String      @id @default(uuid())
+  name         String
+  isActive     Boolean     @default(true)
+  restaurantId String
+  restaurant   restaurants @relation(fields: [restaurantId], references: [id])
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  option options[]
+}
+
+model options {
+  id          String @id @default(ulid())
+  name        String
+  description String
+
+  imageUrl String?
+  price    Float
+
+  category category
+
+  menuId String
+  menu   menu   @relation(fields: [menuId], references: [id])
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+}
+
+enum category {
+  DESAYUNO
+  ALMUERZO
+  CENA
+}

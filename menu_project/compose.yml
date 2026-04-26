@@ -1,0 +1,34 @@
+services:
+  database_menu:
+    image: postgres:15-alpine
+    container_name: database_menu
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: menu_db
+    ports:
+      - "5434:5432"
+  
+  redis:
+    image: redis:7-alpine
+    container_name: redis_cache
+    ports:
+      - "6379:6379"
+
+  minio-service:
+    container_name: minio-service
+    image: minio/minio:RELEASE.2025-04-22T22-12-26Z
+    environment:
+      - MINIO_ROOT_USER=User
+      - MINIO_ROOT_PASSWORD=password
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    restart: unless-stopped
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ":9001"
+
+volumes:
+  minio_data:
+  
