@@ -22,10 +22,12 @@ model users {
   emailVerified Boolean @default(false)
   image         String?
 
-  role      users_role @default(USER)
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
-  deletedAt DateTime?
+  plan          plan_type  @default(FREE)
+  planExpiresAt DateTime?
+  role          users_role @default(USER)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  deletedAt     DateTime?
 
   sessions    sessions[]
   accounts    accounts[]
@@ -41,8 +43,19 @@ enum provider {
   GOOGLE
   FACEBOOK
   TWITTER
-  GITHUB
   OTHER
+}
+
+enum category {
+  DESAYUNO
+  ALMUERZO
+  CENA
+}
+
+enum plan_type {
+  FREE
+  PRO
+  ENTERPRISE
 }
 
 model sessions {
@@ -50,7 +63,7 @@ model sessions {
   token String @unique
 
   ipLocation String?
-  userAgent  String? 
+  userAgent  String?
   provider   provider?
 
   expiresAt DateTime
@@ -91,23 +104,28 @@ model verification {
 model restaurants {
   id       String  @id @default(uuid())
   name     String
+  slug     String  @unique
   location String  @default("COL")
   address  String?
 
-  userId String @unique
-  user   users  @relation(fields: [userId], references: [id])
+  isPublished Boolean @default(false)
+  themeConfig Json    @default("{}")
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   deletedAt DateTime?
 
-  menu menu[]
+  userId String @unique
+  user   users  @relation(fields: [userId], references: [id])
+  menu   menus[]
 }
 
-model menu {
+model menus {
   id           String      @id @default(uuid())
   name         String
   isActive     Boolean     @default(true)
+  sortOrder    Int         @default(0)
+  layoutConfig Json        @default("{}")
   restaurantId String
   restaurant   restaurants @relation(fields: [restaurantId], references: [id])
 
@@ -128,16 +146,14 @@ model options {
 
   category category
 
+  badge     String?
+  sortOrder Int     @default(0)
+  isActive  Boolean @default(true)
+
   menuId String
-  menu   menu   @relation(fields: [menuId], references: [id])
+  menu   menus   @relation(fields: [menuId], references: [id])
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   deletedAt DateTime?
-}
-
-enum category {
-  DESAYUNO
-  ALMUERZO
-  CENA
 }
