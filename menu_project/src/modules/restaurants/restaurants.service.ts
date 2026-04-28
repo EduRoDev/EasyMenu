@@ -35,6 +35,11 @@ export class RestaurantsService {
         const restaurant = await this.prisma.restaurants.findUnique({
             where: { userId },
             include: {
+                user: {
+                    select: {
+                        plan: true
+                    }
+                },
                 menu: {
                     where: {
                         deletedAt: null
